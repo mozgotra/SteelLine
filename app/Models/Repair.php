@@ -15,10 +15,18 @@ class Repair extends Model
     /** Первый приоритет выбран в форме по умолчанию */
     public const PRIORITIES = ['плановый', 'срочный', 'аварийный'];
 
-    public function User(){
+    public function User()
+    {
         return $this->belongsTo(User::class);
     }
-    public function Status(){
+    public function Status()
+    {
         return $this->belongsTo(Status::class);
+    }
+    protected function casts(): array
+    {
+        return [
+            'date' => 'date',
+        ];
     }
 }
