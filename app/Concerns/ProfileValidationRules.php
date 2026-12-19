@@ -18,6 +18,10 @@ trait ProfileValidationRules
     {
         return [
             'name' => $this->nameRules(),
+            'firstname' => $this->nameRules(),
+            'middlename' => ['nullable', 'string', 'max:255'],
+            'tel' => ['required', 'string', 'regex:/^\+?[0-9\s\-()]{10,20}$/'],
+
             'email' => $this->emailRules($userId),
         ];
     }

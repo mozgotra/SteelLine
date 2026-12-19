@@ -12,15 +12,14 @@
 
             <!-- Email Address -->
             <flux:input
-                name="email"
-                :label="__('Email address')"
-                :value="old('email')"
-                type="email"
+                name="login"
+                label="Логин"
+                :value="old('login')"
+                type="text"
                 required
                 autofocus
-                autocomplete="email"
-                placeholder="email@example.com"
-            />
+                autocomplete="username" />
+
 
             <!-- Password -->
             <div class="relative">
@@ -31,13 +30,12 @@
                     required
                     autocomplete="current-password"
                     :placeholder="__('Password')"
-                    viewable
-                />
+                    viewable />
 
                 @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                        {{ __('Forgot your password?') }}
-                    </flux:link>
+                <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
+                    {{ __('Forgot your password?') }}
+                </flux:link>
                 @endif
             </div>
 
