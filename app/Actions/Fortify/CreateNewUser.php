@@ -36,7 +36,7 @@ class CreateNewUser implements CreatesNewUsers
         // role не передаётся: по умолчанию 'user' (default в миграции)
         return User::create(Arr::only($input, [
             'name',
-            'firstname',
+            'lastname',
             'middlename',
             'tel',
             'email',
