@@ -1,42 +1,51 @@
 <?php
 
-use App\Concerns\ProfileValidationRules;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Flux\Flux;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Title('Profile settings')] class extends Component {
-    use ProfileValidationRules;
-
+new #[Title('Настройки профиля')] class extends Component {
+    public string $lastname = '';
     public string $name = '';
+    public ?string $middlename = '';
+    public string $tel = '';
     public string $email = '';
 
-    /**
-     * Mount the component.
-     */
     public function mount(): void
     {
-        $this->name = Auth::user()->name;
-        $this->email = Auth::user()->email;
+        $user = Auth::user();
+        $this->lastname = $user->lastname;
+        $this->name = $user->name;
+        $this->middlename = $user->middlename ?? '';
+        $this->tel = $user->tel ?? '';
+        $this->email = $user->email;
     }
 
-    /**
-     * Update the profile information for the currently authenticated user.
-     */
     public function updateProfileInformation(): void
     {
         $user = Auth::user();
 
-        if (config('fortify.lowercase_usernames')) {
-            $this->email = Str::lower($this->email);
-        }
+        $validated = $this->validate([
+            'lastname' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
+            'middlename' => ['nullable', 'string', 'max:255'],
+            'tel' => ['required', 'string', 'max:20'],
+            'email' => [
+                'required',
+                'string',
+                'lowercase',
+                'email',
+                'max:255',
+                Rule::unique(User::class)->ignore($user->id),
+            ],
+        ]);
 
-        $validated = $this->validate($this->profileRules($user->id));
+        $validated['email'] = Str::lower($validated['email']);
 
         $user->fill($validated);
 
@@ -46,12 +55,9 @@ new #[Title('Profile settings')] class extends Component {
 
         $user->save();
 
-        Flux::toast(variant: 'success', text: __('Profile updated.'));
+        $this->dispatch('profile-updated', name: $user->fullName());
     }
 
-    /**
-     * Send an email verification notification to the current user.
-     */
     public function resendVerificationNotification(): void
     {
         $user = Auth::user();
@@ -84,11 +90,17 @@ new #[Title('Profile settings')] class extends Component {
 <section class="w-full">
     @include('partials.settings-heading')
 
-    <flux:heading level="2" class="sr-only">{{ __('Profile settings') }}</flux:heading>
+    <flux:heading class="sr-only">{{ __('Profile settings') }}</flux:heading>
 
-    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
+    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Измените ФИО, телефон и email')">
         <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
-            <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
+            <flux:input wire:model="lastname" :label="__('Фамилия')" type="text" required autofocus autocomplete="family-name" />
+
+            <flux:input wire:model="name" :label="__('Имя')" type="text" required autocomplete="given-name" />
+
+            <flux:input wire:model="middlename" :label="__('Отчество')" type="text" autocomplete="additional-name" />
+
+            <flux:input wire:model="tel" :label="__('Телефон')" type="tel" required autocomplete="tel" />
 
             <div>
                 <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />
@@ -118,7 +130,6 @@ new #[Title('Profile settings')] class extends Component {
                         {{ __('Save') }}
                     </flux:button>
                 </div>
-
             </div>
         </form>
 

@@ -2,17 +2,12 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
-
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
-});
 Route::redirect('/', '/login')->name('home');
+
 Route::middleware('auth')->group(function () {
-    // Fortify после входа/регистрации ведёт на /dashboard — разводим по ролям
-    // Route::get('dashboard', fn() => redirect()->route(
-    //     auth()->user()->isAdmin() ? 'admin.orders' : 'orders.index'
-    // ))->name('dashboard');
+    Route::get('dashboard', fn () => redirect()->route(
+        auth()->user()->isAdmin() ? 'admin.repairs' : 'repairs.index'
+    ))->name('dashboard');
 
     Route::middleware('user')->group(function () {
         Route::livewire('repairs', 'pages::repairs.index')->name('repairs.index');

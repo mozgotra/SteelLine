@@ -33,7 +33,7 @@ new #[Title('Заявка на ремонт')] class extends Component {
         $data['status_id'] = Status::where('title', Status::NEW)->value('id');
 
 
-        Auth::user()->Repair()->create($data);
+        Auth::user()->repairs()->create($data);
 
         session()->flash('success', 'Заявка на ремонт принята. Статус — «новая».');
         $this->redirectRoute('repairs.index', navigate: true);

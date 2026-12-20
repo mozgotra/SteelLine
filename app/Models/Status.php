@@ -13,6 +13,8 @@ public const NEW = 'новая';
  
 public const REJECTED = 'отклонена';
 
+public const IN_WORK = 'в работе';
+
  
     public function Repair()
     {

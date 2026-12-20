@@ -35,10 +35,10 @@ class User extends Authenticatable implements PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
-public function Repair()
-{
-    return $this->hasMany(Repair::class);
-}
+    public function repairs()
+    {
+        return $this->hasMany(Repair::class);
+    }
     /**
      * Get the attributes that should be cast.
      *
@@ -66,6 +66,6 @@ public function Repair()
      */
     public function initials(): string
     {
-        return Str::upper(Str::substr($this->lastname, 0, 1) . Str::substr($this->firstname, 0, 1));
+        return Str::upper(Str::substr($this->lastname, 0, 1) . Str::substr($this->name, 0, 1));
     }
 }

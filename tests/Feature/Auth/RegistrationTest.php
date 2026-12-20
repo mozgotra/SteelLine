@@ -14,14 +14,18 @@ test('registration screen can be rendered', function () {
 
 test('new users can register', function () {
     $response = $this->post(route('register.store'), [
-        'name' => 'John Doe',
+        'name' => 'Иван',
+        'lastname' => 'Иванов',
+        'middlename' => 'Иванович',
+        'tel' => '+7 900 123-45-67',
+        'login' => 'testuser',
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
 
     $response->assertSessionHasNoErrors()
-        ->assertRedirect(route('dashboard', absolute: false));
+        ->assertRedirect(route('repairs.index', absolute: false));
 
     $this->assertAuthenticated();
 });

@@ -10,7 +10,7 @@ new #[Title('Мои заявки')] class extends Component {
     public function repairs()
     {
         return Auth::user()
-            ->repair()
+            ->repairs()
             ->with('status')
             ->latest()
             ->get();
